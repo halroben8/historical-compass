@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Historical Compass</title>
+<meta name="description" content="Take a 30, 60, or 120 question test and find the historical figure closest to your ideology, overall and per category, with the reasons why.">
+<meta property="og:title" content="Historical Compass">
+<meta property="og:description" content="Find the historical figure closest to your ideology. Take the test.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://halroben8.github.io/historical-compass/">
+<meta property="og:image" content="https://halroben8.github.io/historical-compass/assets/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Historical Compass">
+<meta name="twitter:description" content="Find the historical figure closest to your ideology. Take the test.">
+<meta name="twitter:image" content="https://halroben8.github.io/historical-compass/assets/og-card.jpg">
 <style>
   :root{
     --bg:#10131c; --card:#1a1f2e; --card2:#232a3f; --ink:#f2ead8; --muted:#a9a294;
@@ -41,6 +51,11 @@
   .row{display:flex; gap:14px; align-items:center}
   .row .grow{flex:1}
   h2.sec{font-size:19px; color:var(--gold); margin:22px 0 10px; letter-spacing:.5px}
+  .srow{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:6px}
+  .sbtn{display:inline-block; padding:10px 14px; border-radius:999px; border:1px solid var(--line);
+        background:var(--card2); color:var(--ink); font-size:15px; font-family:inherit;
+        text-decoration:none; cursor:pointer}
+  .sbtn:active{background:var(--gold2); color:#fff}
   .hidden{display:none}
   footer{color:var(--muted); font-size:12px; padding:0 16px 18px; text-align:center}
 </style>
@@ -87,6 +102,21 @@
       <div class="big" id="r-name"></div>
       <div class="pct" id="r-pct"></div>
       <ul class="why" id="r-why" style="text-align:left"></ul>
+    </div>
+
+    <div class="card center">
+      <div class="cat">Share my result</div>
+      <div class="srow">
+        <button class="sbtn hidden" id="sh-native">Share…</button>
+        <a class="sbtn" id="sh-x" target="_blank" rel="noopener">X</a>
+        <a class="sbtn" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
+        <a class="sbtn" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="sbtn" id="sh-tg" target="_blank" rel="noopener">Telegram</a>
+        <a class="sbtn" id="sh-rd" target="_blank" rel="noopener">Reddit</a>
+        <a class="sbtn" id="sh-li" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="sbtn" id="sh-em">Email</a>
+        <button class="sbtn" id="sh-copy">Copy link</button>
+      </div>
     </div>
 
     <h2 class="sec">Also close</h2>
@@ -174,6 +204,30 @@ function renderResults(){
   $("r-name").textContent = top.f.name;
   $("r-pct").textContent = top.overall + "% match";
   $("r-why").innerHTML = whyLines(answers, top.f);
+
+  const pageUrl = "https://halroben8.github.io/historical-compass/";
+  const shareText = "Historical Compass matched me to " + top.f.name + " (" + top.overall +
+                    "% — " + top.f.ideology + "). Take the test:";
+  const eu = encodeURIComponent(pageUrl), et = encodeURIComponent(shareText);
+  const full = encodeURIComponent(shareText + " " + pageUrl);
+  $("sh-x").href  = "https://twitter.com/intent/tweet?text=" + et + "&url=" + eu;
+  $("sh-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + eu + "&quote=" + et;
+  $("sh-wa").href = "https://wa.me/?text=" + full;
+  $("sh-tg").href = "https://t.me/share/url?url=" + eu + "&text=" + et;
+  $("sh-rd").href = "https://www.reddit.com/submit?url=" + eu + "&title=" + et;
+  $("sh-li").href = "https://www.linkedin.com/sharing/share-offsite/?url=" + eu;
+  $("sh-em").href = "mailto:?subject=" + encodeURIComponent("My Historical Compass result") +
+                    "&body=" + full;
+  const nb = $("sh-native");
+  if(navigator.share){
+    nb.classList.remove("hidden");
+    nb.onclick = ()=> navigator.share({title: "Historical Compass", text: shareText, url: pageUrl}).catch(()=>{});
+  }
+  $("sh-copy").onclick = e => {
+    const done = ()=>{ e.target.textContent = "Copied!"; setTimeout(()=> e.target.textContent = "Copy link", 1600); };
+    if(navigator.clipboard){ navigator.clipboard.writeText(shareText + " " + pageUrl).then(done).catch(done); }
+    else { done(); }
+  };
 
   $("r-runners").innerHTML = figs.slice(1,3).map(x => `
     <div class="card"><div class="row">
