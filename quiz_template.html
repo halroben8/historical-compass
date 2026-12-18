@@ -28,7 +28,7 @@
   main{width:100%; max-width:560px; padding:14px 16px 40px; flex:1}
   .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px}
   .btn{display:block; width:100%; padding:14px 16px; margin:8px 0; border-radius:10px; border:1px solid var(--line);
-       background:var(--card2); color:var(--ink); font-size:17px; font-family:inherit; cursor:pointer; text-align:left}
+       background:var(--card2); color:var(--ink); font-size:17px; font-family:inherit; cursor:pointer; text-align:center}
   .btn:active{background:var(--gold2); color:#fff}
   .btn.primary{background:var(--gold); color:#191408; font-weight:bold; text-align:center; border:none}
   .btn.primary:active{background:var(--gold2); color:#fff}
@@ -38,6 +38,7 @@
   .progress div{height:100%; background:var(--gold); width:0%}
   .qcount{color:var(--muted); font-size:13px; text-align:right}
   .answers .btn{text-align:center}
+  .answers .btn.sel{border-color:var(--gold); background:var(--gold2); color:#fff}
   .portrait{width:150px; height:150px; border-radius:12px; object-fit:cover; display:block; margin:0 auto 12px;
             border:2px solid var(--gold)}
   .portrait.sm{width:84px; height:84px}
@@ -90,6 +91,7 @@
     </div>
     <div class="progress"><div id="q-bar"></div></div>
     <div class="qcount" id="q-count"></div>
+    <button class="btn hidden" id="btn-back" style="margin-top:12px">Back</button>
   </section>
 
   <!-- RESULTS -->
@@ -254,7 +256,14 @@ function ask(){
   $("q-text").textContent = q.text;
   $("q-bar").style.width = (100 * cur / QS.length) + "%";
   $("q-count").textContent = "Question " + (cur+1) + " of " + QS.length;
+  $("btn-back").classList.toggle("hidden", cur === 0);
+  document.querySelectorAll("#screen-quiz .answers .btn").forEach(b=>{
+    b.classList.toggle("sel", answers[cur] !== undefined &&
+                             parseInt(b.dataset.v, 10) === answers[cur]);
+  });
 }
+
+$("btn-back").addEventListener("click", ()=>{ if(cur > 0){ cur--; ask(); } });
 
 document.querySelectorAll("#screen-start [data-n]").forEach(b=>{
   b.addEventListener("click", ()=> startQuiz(parseInt(b.dataset.n, 10)));
