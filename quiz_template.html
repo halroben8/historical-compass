@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historical Compass</title>
+<style>
+  :root{
+    --bg:#10131c; --card:#1a1f2e; --card2:#232a3f; --ink:#f2ead8; --muted:#a9a294;
+    --gold:#d4a94e; --gold2:#b98a2f; --line:#333c58;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink);
+       min-height:100vh; display:flex; flex-direction:column; align-items:center}
+  header{padding:22px 16px 6px; text-align:center}
+  header h1{margin:0; font-size:30px; letter-spacing:1px; color:var(--gold)}
+  header p{margin:4px 0 0; color:var(--muted); font-size:14px; font-style:italic}
+  main{width:100%; max-width:560px; padding:14px 16px 40px; flex:1}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px}
+  .btn{display:block; width:100%; padding:14px 16px; margin:8px 0; border-radius:10px; border:1px solid var(--line);
+       background:var(--card2); color:var(--ink); font-size:17px; font-family:inherit; cursor:pointer; text-align:left}
+  .btn:active{background:var(--gold2); color:#fff}
+  .btn.primary{background:var(--gold); color:#191408; font-weight:bold; text-align:center; border:none}
+  .btn.primary:active{background:var(--gold2); color:#fff}
+  .cat{color:var(--gold); font-size:13px; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px}
+  .qtext{font-size:21px; line-height:1.45; min-height:88px}
+  .progress{height:8px; background:var(--card2); border-radius:4px; overflow:hidden; margin:14px 0 4px}
+  .progress div{height:100%; background:var(--gold); width:0%}
+  .qcount{color:var(--muted); font-size:13px; text-align:right}
+  .answers .btn{text-align:center}
+  .portrait{width:150px; height:150px; border-radius:12px; object-fit:cover; display:block; margin:0 auto 12px;
+            border:2px solid var(--gold)}
+  .portrait.sm{width:84px; height:84px}
+  .center{text-align:center}
+  .big{font-size:26px; margin:6px 0}
+  .pct{font-size:20px; color:var(--gold); font-weight:bold}
+  .ideo{font-size:19px; font-style:italic; color:var(--ink)}
+  ul.why{margin:10px 0 0; padding-left:20px; line-height:1.5; font-size:15px}
+  ul.why li{margin-bottom:6px}
+  .split{color:var(--muted)}
+  .row{display:flex; gap:14px; align-items:center}
+  .row .grow{flex:1}
+  h2.sec{font-size:19px; color:var(--gold); margin:22px 0 10px; letter-spacing:.5px}
+  .hidden{display:none}
+  footer{color:var(--muted); font-size:12px; padding:0 16px 18px; text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Historical Compass</h1>
+  <p>Thirty questions. One historical match.</p>
+</header>
+<main>
+  <!-- START -->
+  <section id="screen-start" class="card center">
+    <p style="font-size:17px;line-height:1.55">Answer 30 statements honestly. You'll be matched to the
+    historical figure closest to your ideology — overall and in five categories:
+    Economics, Social &amp; Rights, Environment &amp; Land, Government &amp; Authority, and World &amp; Nation.</p>
+    <button class="btn primary" id="btn-start">Start the quiz</button>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="screen-quiz" class="card hidden">
+    <div class="cat" id="q-cat"></div>
+    <div class="qtext" id="q-text"></div>
+    <div class="answers">
+      <button class="btn" data-v="2">Strongly Agree</button>
+      <button class="btn" data-v="1">Agree</button>
+      <button class="btn" data-v="0">Neutral</button>
+      <button class="btn" data-v="-1">Disagree</button>
+      <button class="btn" data-v="-2">Strongly Disagree</button>
+    </div>
+    <div class="progress"><div id="q-bar"></div></div>
+    <div class="qcount" id="q-count"></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="screen-results" class="hidden">
+    <div class="card center">
+      <div class="cat">Your ideology is closest to</div>
+      <div class="ideo" id="r-ideology"></div>
+      <div class="cat" style="margin-top:16px">Your closest historical match</div>
+      <img class="portrait" id="r-img" alt="">
+      <div class="big" id="r-name"></div>
+      <div class="pct" id="r-pct"></div>
+      <ul class="why" id="r-why" style="text-align:left"></ul>
+    </div>
+
+    <h2 class="sec">Also close</h2>
+    <div id="r-runners"></div>
+
+    <h2 class="sec">Best match by category</h2>
+    <div id="r-cats"></div>
+
+    <button class="btn primary" id="btn-again">Take it again</button>
+  </section>
+</main>
+<footer>Historical Compass — a first working version. Figure positions are scored from the historical record.</footer>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+const CATS = ["Economics","Social & Rights","Environment & Land","Government & Authority","World & Nation"];
+const CAT_IDX = {
+  "Economics":[0,1,2,3,4,5],
+  "Social & Rights":[6,7,8,9,10,11],
+  "Environment & Land":[12,13,14,15,16],
+  "Government & Authority":[17,18,19,20,21,22],
+  "World & Nation":[23,24,25,26,27,28,29]
+};
+let answers = [], cur = 0;
+
+const $ = id => document.getElementById(id);
+function show(id){
+  ["screen-start","screen-quiz","screen-results"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+}
+function catDist(a, b, idxs){ return idxs.reduce((s,i)=> s + Math.abs(a[i]-b[i]), 0); }
+function pct(dist, n){ return Math.round(100 * (1 - dist / (4*n))); }
+
+function evaluate(ans){
+  const figs = DATA.figures.map(f => {
+    const per = {};
+    CATS.forEach(c => { const ix = CAT_IDX[c]; per[c] = pct(catDist(ans, f.scores, ix), ix.length); });
+    const overall = Math.round(CATS.reduce((s,c)=> s + per[c], 0) / CATS.length);
+    return {f, per, overall};
+  });
+  figs.sort((x,y)=> y.overall - x.overall);
+  const cats = CATS.map(c => {
+    const ix = CAT_IDX[c];
+    let best = null;
+    DATA.figures.forEach(f => {
+      const p = pct(catDist(ans, f.scores, ix), ix.length);
+      if(!best || p > best.p) best = {f, p};
+    });
+    return {cat:c, ...best};
+  });
+  return {figs, cats};
+}
+
+function whyLines(ans, f){
+  const diffs = DATA.questions.map((q,i)=>({q, i, d: Math.abs(ans[i]-f.scores[i])}));
+  const shared = diffs.filter(x=>x.d === 0 && ans[x.i] !== 0).slice(0,3);
+  const sharedTxt = shared.length ? shared : diffs.slice().sort((a,b)=>a.d-b.d).slice(0,3);
+  const split = diffs.slice().sort((a,b)=>b.d-a.d)[0];
+  const lis = sharedTxt.map(x=>`<li>You both agree on: &ldquo;${x.q.text}&rdquo;</li>`).join("");
+  return lis + (split && split.d > 0
+    ? `<li class="split">Where you split: &ldquo;${split.q.text}&rdquo;</li>` : "");
+}
+
+function renderResults(){
+  const {figs, cats} = evaluate(answers);
+  const top = figs[0];
+  $("r-ideology").textContent = top.f.ideology;
+  $("r-img").src = top.f.img;
+  $("r-img").alt = top.f.name;
+  $("r-name").textContent = top.f.name;
+  $("r-pct").textContent = top.overall + "% match";
+  $("r-why").innerHTML = whyLines(answers, top.f);
+
+  $("r-runners").innerHTML = figs.slice(1,3).map(x => `
+    <div class="card"><div class="row">
+      <img class="portrait sm" src="${x.f.img}" alt="${x.f.name}">
+      <div class="grow"><div style="font-size:19px">${x.f.name}</div>
+      <div style="color:var(--muted);font-style:italic">${x.f.ideology}</div>
+      <div class="pct">${x.overall}%</div></div>
+    </div></div>`).join("");
+
+  $("r-cats").innerHTML = cats.map(c => `
+    <div class="card"><div class="cat">${c.cat}</div><div class="row">
+      <img class="portrait sm" src="${c.f.img}" alt="${c.f.name}">
+      <div class="grow"><div style="font-size:19px">${c.f.name}</div>
+      <div class="pct">${c.p}% match</div></div>
+    </div>
+    <ul class="why">${whyLines(answers, c.f)}</ul></div>`).join("");
+
+  show("screen-results");
+}
+
+function ask(){
+  const q = DATA.questions[cur];
+  $("q-cat").textContent = q.cat;
+  $("q-text").textContent = q.text;
+  $("q-bar").style.width = (100 * cur / DATA.questions.length) + "%";
+  $("q-count").textContent = "Question " + (cur+1) + " of " + DATA.questions.length;
+}
+
+$("btn-start").addEventListener("click", ()=>{ answers = []; cur = 0; show("screen-quiz"); ask(); });
+document.querySelectorAll("#screen-quiz .answers .btn").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    answers[cur] = parseInt(b.dataset.v, 10);
+    cur++;
+    if(cur < DATA.questions.length){ ask(); } else { renderResults(); }
+  });
+});
+$("btn-again").addEventListener("click", ()=>{ answers = []; cur = 0; show("screen-start"); });
+</script>
+</body>
+</html>
