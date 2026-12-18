@@ -20,7 +20,7 @@ E, S, V, G, W = ("Economics", "Social & Rights", "Environment & Land",
                  "Government & Authority", "World & Nation")
 
 QUESTIONS = [
-    (E, "The government should guarantee basic necessities — food, housing, healthcare — for everyone, even if that means high taxes."),
+    (E, "The government should guarantee basic necessities (food, housing, healthcare) for everyone, even if that means high taxes."),
     (E, "Private property and free markets create more prosperity than government planning does."),
     (E, "Large businesses and monopolies must be broken up or tightly controlled by the state."),
     (E, "Workers should have strong unions and a real say in how businesses are run."),

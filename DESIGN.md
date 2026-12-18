@@ -34,7 +34,7 @@ Disagree. Wording kept timeless so figures from any era can be scored against
 the same statements.
 
 **Economics**
-1. The government should guarantee basic necessities — food, housing, healthcare — for everyone, even if that means high taxes.
+1. The government should guarantee basic necessities (food, housing, healthcare) for everyone, even if that means high taxes.
 2. Private property and free markets create more prosperity than government planning does.
 3. Large businesses and monopolies must be broken up or tightly controlled by the state.
 4. Workers should have strong unions and a real say in how businesses are run.
