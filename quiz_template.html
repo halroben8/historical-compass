@@ -137,13 +137,25 @@ function evaluate(ans){
   return {figs, cats};
 }
 
-function whyLines(ans, f){
-  const diffs = DATA.questions.map((q,i)=>({q, i, d: Math.abs(ans[i]-f.scores[i])}));
-  const shared = diffs.filter(x=>x.d === 0 && ans[x.i] !== 0).slice(0,3);
-  const sharedTxt = shared.length ? shared : diffs.slice().sort((a,b)=>a.d-b.d).slice(0,3);
+function whyLines(ans, f, idxs){
+  const all = idxs || DATA.questions.map((_,i)=>i);
+  const diffs = all.map(i=>({q: DATA.questions[i], i, d: Math.abs(ans[i]-f.scores[i])}));
+  const lines = diffs.filter(x=>x.d === 0 && ans[x.i] !== 0).slice(0,3)
+    .map(x=>{
+      const verb = ans[x.i] > 0 ? "You both agree" : "You both disagree";
+      return `<li>${verb}: &ldquo;${x.q.text}&rdquo;</li>`;
+    });
+  if(lines.length < 2){
+    const near = diffs.filter(x=>x.d > 0 && x.d <= 1 && ans[x.i] !== 0
+        && Math.sign(ans[x.i]) === Math.sign(f.scores[x.i]))
+      .sort((a,b)=>a.d-b.d);
+    for(const x of near){
+      if(lines.length >= 3) break;
+      lines.push(`<li>You lean the same way on: &ldquo;${x.q.text}&rdquo;</li>`);
+    }
+  }
   const split = diffs.slice().sort((a,b)=>b.d-a.d)[0];
-  const lis = sharedTxt.map(x=>`<li>You both agree on: &ldquo;${x.q.text}&rdquo;</li>`).join("");
-  return lis + (split && split.d > 0
+  return lines.join("") + (split && split.d > 0
     ? `<li class="split">Where you split: &ldquo;${split.q.text}&rdquo;</li>` : "");
 }
 
@@ -171,7 +183,7 @@ function renderResults(){
       <div class="grow"><div style="font-size:19px">${c.f.name}</div>
       <div class="pct">${c.p}% match</div></div>
     </div>
-    <ul class="why">${whyLines(answers, c.f)}</ul></div>`).join("");
+    <ul class="why">${whyLines(answers, c.f, CAT_IDX[c.cat])}</ul></div>`).join("");
 
   show("screen-results");
 }
