@@ -1,0 +1,112 @@
+# Extended question blocks for Historical Compass.
+# The full bank is: core 30 (in build_quiz.py) + BLOCK_B (30) + BLOCK_C (60) = 120.
+# Test lengths take the first N of the bank:
+#   30  -> core only            (Econ 6, Social 6, Env 5, Gov 6, World 7)
+#   60  -> core + BLOCK_B       (12 per category)
+#   120 -> core + B + C         (24 per category)
+# BLOCK_B order: Econ x6, Social x6, Env x7, Gov x6, World x5.
+# BLOCK_C order: 12 per category, in category order below.
+
+E, S, V, G, W = ("Economics", "Social & Rights", "Environment & Land",
+                 "Government & Authority", "World & Nation")
+
+BLOCK_B = [
+    (E, "The government should provide a job to anyone who wants one and cannot find work."),
+    (E, "Rent and the prices of essentials should be capped by the government when they rise too fast."),
+    (E, "Inheritance of large fortunes should be heavily taxed or limited."),
+    (E, "Small local businesses serve communities better than large corporations do."),
+    (E, "A country should produce its own food and goods rather than depend on imports."),
+    (E, "Everyone should receive the same basic income from the state, regardless of work."),
+    (S, "Education should be free and run by the state at every level."),
+    (S, "Religion should be kept completely separate from government and public life."),
+    (S, "The traditional family is the foundation of a healthy society."),
+    (S, "Art and media that mock religion or national symbols should be restricted."),
+    (S, "Drugs for personal use should be a matter for the individual, not the police."),
+    (S, "Women and men should be treated identically in every role, including military service."),
+    (V, "Hunting and fishing traditions should be protected even when animal populations decline."),
+    (V, "New mines, pipelines, and factories should need approval from the people who live nearby."),
+    (V, "Farmers and landowners should decide for themselves how their land is used."),
+    (V, "Clean air and water laws should apply even if they raise the cost of living."),
+    (V, "Cities should grow upward and denser rather than spreading into farmland and countryside."),
+    (V, "Preserving wilderness matters for its own sake, not only for human use."),
+    (V, "When a species or landscape is threatened, the government should step in even against landowners' wishes."),
+    (G, "Judges should be able to strike down laws passed by elected governments."),
+    (G, "Every citizen should be required to vote."),
+    (G, "The military should stay out of politics entirely."),
+    (G, "Protests that block roads or shut down services should be dispersed by force if needed."),
+    (G, "Government records and decisions should be open to the public by default."),
+    (G, "A single leader with clear authority gets more done than a committee or parliament."),
+    (W, "A country should keep a strong military even in peacetime."),
+    (W, "Rich nations should give substantial aid to poorer nations."),
+    (W, "A nation's culture and language should be protected from outside influence."),
+    (W, "Borders should be open so people can live and work where they choose."),
+    (W, "International laws and courts should be able to overrule a nation's own decisions."),
+]
+
+BLOCK_C = [
+    # Economics x12
+    (E, "Banks and finance should be publicly owned or strictly public utilities."),
+    (E, "Competition between businesses, not government rules, is the best way to keep prices fair."),
+    (E, "Every worker should share in the profits of the company they work for."),
+    (E, "Public services like water, power, and transit should never be run for profit."),
+    (E, "A person who builds a successful business deserves to keep nearly all of what they earn."),
+    (E, "The state should plan production and prices for the whole economy."),
+    (E, "Foreign companies should not be allowed to own land or key businesses in my country."),
+    (E, "Retirement pensions should be guaranteed by the government, not left to markets or employers."),
+    (E, "Minimum wages and maximum working hours should be set by law."),
+    (E, "Cooperatives and worker-owned businesses are a better model than corporations."),
+    (E, "Taxes on the wealthy are the fairest way to pay for public services."),
+    (E, "Government debt is dangerous and budgets should be balanced even in hard times."),
+    # Social & Rights x12
+    (S, "Marriage and family law should follow religious teaching."),
+    (S, "People should be able to practise any religion, or none, without government interference."),
+    (S, "Schools should teach patriotism and respect for national traditions."),
+    (S, "The death penalty should be available for the worst crimes."),
+    (S, "What consenting adults do in private is no one else's concern."),
+    (S, "Society should honour elders and ancestors as a guide for how to live."),
+    (S, "Equality matters more than preserving customs that treat people differently."),
+    (S, "Police need broad powers to search and detain to keep communities safe."),
+    (S, "A free press should be protected even when it publishes things the government wants kept secret."),
+    (S, "Public morality laws, on dress, drink, and behaviour, are a legitimate job for the state."),
+    (S, "Children belong to their families, not the state, when it comes to upbringing and beliefs."),
+    (S, "Offensive or hateful speech should be banned by law."),
+    # Environment & Land x12
+    (V, "Farmers should be free to sell their land to whoever offers the best price, including developers."),
+    (V, "Rivers, forests, and wildlife have value that should be weighed against any project that harms them."),
+    (V, "A nation should protect its farmland so it can feed itself."),
+    (V, "Energy should come from whatever source is cheapest and most reliable, regardless of pollution."),
+    (V, "Public transport should be expanded even if it means higher taxes or tolls for drivers."),
+    (V, "Private ownership is the best way to make sure land is cared for."),
+    (V, "When jobs and nature conflict, protecting nature should usually win."),
+    (V, "Hunting, logging, and resource work are honourable ways of life that deserve support."),
+    (V, "The government should be able to take private land for parks, roads, or public projects, with payment."),
+    (V, "Local people, not distant regulators, should set the rules for nearby land and water."),
+    (V, "Pollution that crosses borders makes environmental rules a job for international bodies, not just nations."),
+    (V, "Human needs will always come before animal welfare."),
+    # Government & Authority x12
+    (G, "Term limits should prevent any leader from holding power too long."),
+    (G, "A written constitution should bind governments even when majorities want change."),
+    (G, "In an emergency, civil liberties can be suspended until the danger passes."),
+    (G, "Local and regional governments should be able to ignore national laws they consider unjust."),
+    (G, "Political parties create division; a nation is better united behind one movement."),
+    (G, "Citizens should vote directly on major issues rather than leaving them to representatives."),
+    (G, "A hereditary head of state serves a country better than an elected one."),
+    (G, "Government should be small, doing only what individuals and communities cannot do themselves."),
+    (G, "Experts and officials, not voters, should make technical decisions about the economy."),
+    (G, "A leader who breaks the law for the good of the country should be forgiven."),
+    (G, "Regional languages and cultures should have their own self-government."),
+    (G, "The secret police and intelligence services are necessary to protect the state."),
+    # World & Nation x12
+    (W, "My country should be ready to fight alone rather than depend on allies."),
+    (W, "Joining international organisations means giving up too much sovereignty."),
+    (W, "A country has the right to strike first against an enemy preparing to attack."),
+    (W, "Diplomacy and negotiation can resolve almost any conflict without war."),
+    (W, "National armed forces should also serve abroad in peacekeeping and disaster relief."),
+    (W, "Trade deals should protect home industries even if goods cost more."),
+    (W, "A common world government would be a good thing in the long run."),
+    (W, "Refugees fleeing war should be taken in even in large numbers."),
+    (W, "A nation should only ally closely with countries that share its values."),
+    (W, "Military conscription is a fair duty of citizenship."),
+    (W, "A small country is safer staying neutral than joining alliances."),
+    (W, "Expanding a nation's territory or influence is a legitimate goal of policy."),
+]

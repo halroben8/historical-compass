@@ -1,8 +1,8 @@
 # Historical Compass
 
-A political-compass-style quiz app: answer 30 statements, get placed by your
-political leanings, and get matched to the historical figure(s) closest to you —
-overall and per category — with the reasons why.
+A political-compass-style quiz app: pick a 30, 60, or 120 question test, get
+placed by your political leanings, and get matched to the historical figure(s)
+closest to you — overall and per category — with the reasons why.
 
 **Status:** design + scoring prototype (December 2026). No app build yet.
 
@@ -10,10 +10,15 @@ overall and per category — with the reasons why.
 
 - `DESIGN.md` — the full design: concept, categories, the 30 questions, the
   roster, the matching method, and the sanity-test results.
-- `score_matrix.py` — every roster figure scored against the same 30 questions
-  (from their documented record), plus test profiles that verify the matching
-  lands sensibly. Run it to regenerate the CSV and re-run the tests.
-- `figure_scores.csv` — the scoring matrix as data (27 figures × 30 questions).
+- `score_matrix.py` — every roster figure scored against the same 30 core
+  questions (from their documented record), plus test profiles that verify the
+  matching lands sensibly. Run it to regenerate the CSV and re-run the tests.
+- `figure_scores.csv` — the core scoring matrix as data (27 figures × 30 questions).
+- `questions_extended.py` + `ext_scores_1/2/3.py` — the extra 90 questions
+  (Blocks B and C) and every figure's scores on them, extending the bank to
+  120 questions for the 60 and 120 question tests.
+- `index.html` — the playable quiz (built by `build_quiz.py` from
+  `quiz_template.html`); also live on GitHub Pages.
 - `assets/portraits/` — cartoon-style portraits for each figure (for result
   cards in the app).
 

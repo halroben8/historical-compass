@@ -14,7 +14,13 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from score_matrix import FIGURES  # noqa: E402
+from questions_extended import BLOCK_B, BLOCK_C  # noqa: E402
+from ext_scores_1 import EXT_PART as _P1  # noqa: E402
+from ext_scores_2 import EXT_PART as _P2  # noqa: E402
+from ext_scores_3 import EXT_PART as _P3  # noqa: E402
 from PIL import Image  # noqa: E402
+
+EXT = {**_P1, **_P2, **_P3}
 
 E, S, V, G, W = ("Economics", "Social & Rights", "Environment & Land",
                  "Government & Authority", "World & Nation")
@@ -51,6 +57,8 @@ QUESTIONS = [
     (W, "Immigrants and newcomers strengthen a country and should be welcomed."),
     (W, "A powerful nation has the right to rule other peoples for their own good."),
 ]
+
+ALL_QUESTIONS = QUESTIONS + BLOCK_B + BLOCK_C
 
 IDEOLOGY = {
     "karl-marx": "Communism",
@@ -94,13 +102,22 @@ def data(img_for):
         sl = slug(name)
         assert len(scores) == 30, (name, len(scores))
         assert sl in IDEOLOGY, sl
+        assert name in EXT, name
+        full = list(scores) + EXT[name]["B"] + EXT[name]["C"]
+        assert len(full) == 120, (name, len(full))
         figs.append({"name": name, "ideology": IDEOLOGY[sl],
-                     "scores": list(scores), "img": img_for(sl)})
-    return {"questions": [{"cat": c, "text": t} for c, t in QUESTIONS],
+                     "scores": full, "img": img_for(sl)})
+    return {"questions": [{"cat": c, "text": t} for c, t in ALL_QUESTIONS],
             "figures": figs}
 
 
 def main():
+    from collections import Counter
+    assert len(ALL_QUESTIONS) == 120
+    c60 = Counter(c for c, _ in ALL_QUESTIONS[:60])
+    assert all(v == 12 for v in c60.values()) and len(c60) == 5, c60
+    c120 = Counter(c for c, _ in ALL_QUESTIONS)
+    assert all(v == 24 for v in c120.values()) and len(c120) == 5, c120
     template = (HERE / "quiz_template.html").read_text()
 
     repo = template.replace("/*__DATA__*/null",

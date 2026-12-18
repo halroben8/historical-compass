@@ -53,10 +53,13 @@
 <main>
   <!-- START -->
   <section id="screen-start" class="card center">
-    <p style="font-size:17px;line-height:1.55">Answer 30 statements honestly. You'll be matched to the
+    <p style="font-size:17px;line-height:1.55">Answer the statements honestly. You'll be matched to the
     historical figure closest to your ideology, overall and in five categories:
-    Economics, Social &amp; Rights, Environment &amp; Land, Government &amp; Authority, and World &amp; Nation.</p>
-    <button class="btn primary" id="btn-start">Start the quiz</button>
+    Economics, Social &amp; Rights, Environment &amp; Land, Government &amp; Authority, and World &amp; Nation.
+    Pick your test length: longer tests separate close matches more sharply.</p>
+    <button class="btn primary" data-n="30">Start: 30 questions</button>
+    <button class="btn" data-n="60">Start: 60 questions</button>
+    <button class="btn" data-n="120">Start: 120 questions</button>
   </section>
 
   <!-- QUIZ -->
@@ -101,24 +104,27 @@
 const DATA = /*__DATA__*/null;
 
 const CATS = ["Economics","Social & Rights","Environment & Land","Government & Authority","World & Nation"];
-const CAT_IDX = {
-  "Economics":[0,1,2,3,4,5],
-  "Social & Rights":[6,7,8,9,10,11],
-  "Environment & Land":[12,13,14,15,16],
-  "Government & Authority":[17,18,19,20,21,22],
-  "World & Nation":[23,24,25,26,27,28,29]
-};
-let answers = [], cur = 0;
+let answers = [], cur = 0, QS = [], AF = [], CAT_IDX = {};
 
 const $ = id => document.getElementById(id);
 function show(id){
   ["screen-start","screen-quiz","screen-results"].forEach(s => $(s).classList.toggle("hidden", s !== id));
 }
+function startQuiz(n){
+  QS = DATA.questions.slice(0, n);
+  AF = DATA.figures.map(f => ({name: f.name, ideology: f.ideology, img: f.img,
+                               scores: f.scores.slice(0, n)}));
+  CAT_IDX = {};
+  CATS.forEach(c => CAT_IDX[c] = []);
+  QS.forEach((q,i)=> CAT_IDX[q.cat].push(i));
+  answers = []; cur = 0;
+  show("screen-quiz"); ask();
+}
 function catDist(a, b, idxs){ return idxs.reduce((s,i)=> s + Math.abs(a[i]-b[i]), 0); }
 function pct(dist, n){ return Math.round(100 * (1 - dist / (4*n))); }
 
 function evaluate(ans){
-  const figs = DATA.figures.map(f => {
+  const figs = AF.map(f => {
     const per = {};
     CATS.forEach(c => { const ix = CAT_IDX[c]; per[c] = pct(catDist(ans, f.scores, ix), ix.length); });
     const overall = Math.round(CATS.reduce((s,c)=> s + per[c], 0) / CATS.length);
@@ -128,7 +134,7 @@ function evaluate(ans){
   const cats = CATS.map(c => {
     const ix = CAT_IDX[c];
     let best = null;
-    DATA.figures.forEach(f => {
+    AF.forEach(f => {
       const p = pct(catDist(ans, f.scores, ix), ix.length);
       if(!best || p > best.p) best = {f, p};
     });
@@ -138,8 +144,8 @@ function evaluate(ans){
 }
 
 function whyLines(ans, f, idxs){
-  const all = idxs || DATA.questions.map((_,i)=>i);
-  const diffs = all.map(i=>({q: DATA.questions[i], i, d: Math.abs(ans[i]-f.scores[i])}));
+  const all = idxs || QS.map((_,i)=>i);
+  const diffs = all.map(i=>({q: QS[i], i, d: Math.abs(ans[i]-f.scores[i])}));
   const lines = diffs.filter(x=>x.d === 0 && ans[x.i] !== 0).slice(0,3)
     .map(x=>{
       const verb = ans[x.i] > 0 ? "You both agree" : "You both disagree";
@@ -189,19 +195,21 @@ function renderResults(){
 }
 
 function ask(){
-  const q = DATA.questions[cur];
+  const q = QS[cur];
   $("q-cat").textContent = q.cat;
   $("q-text").textContent = q.text;
-  $("q-bar").style.width = (100 * cur / DATA.questions.length) + "%";
-  $("q-count").textContent = "Question " + (cur+1) + " of " + DATA.questions.length;
+  $("q-bar").style.width = (100 * cur / QS.length) + "%";
+  $("q-count").textContent = "Question " + (cur+1) + " of " + QS.length;
 }
 
-$("btn-start").addEventListener("click", ()=>{ answers = []; cur = 0; show("screen-quiz"); ask(); });
+document.querySelectorAll("#screen-start [data-n]").forEach(b=>{
+  b.addEventListener("click", ()=> startQuiz(parseInt(b.dataset.n, 10)));
+});
 document.querySelectorAll("#screen-quiz .answers .btn").forEach(b=>{
   b.addEventListener("click", ()=>{
     answers[cur] = parseInt(b.dataset.v, 10);
     cur++;
-    if(cur < DATA.questions.length){ ask(); } else { renderResults(); }
+    if(cur < QS.length){ ask(); } else { renderResults(); }
   });
 });
 $("btn-again").addEventListener("click", ()=>{ answers = []; cur = 0; show("screen-start"); });

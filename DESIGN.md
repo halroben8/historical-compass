@@ -24,8 +24,13 @@ Categories (overall weights the five equally):
 4. Government & Authority — democracy vs strongman rule, centralisation, rule of law, state power
 5. World & Nation — nationalism vs cooperation, war, alliances, borders, empire
 
-Quiz lengths: standard 30 (Economics 6, Social 6, Environment 5, Government 6,
-World 7) · quick 15 (3 per category) · deep 50 (10 per category).
+Test lengths (Michael, 2026-12-17): three tests from one cumulative bank —
+30 questions (the core set: Economics 6, Social 6, Environment 5, Government 6,
+World 7) · 60 (core + Block B, exactly 12 per category) · 120 (core + Blocks B
+and C, exactly 24 per category). Longer tests include the shorter ones and
+separate close matches more sharply. All 27 figures are scored on all 120
+questions (core in `score_matrix.py`, extensions in `ext_scores_1/2/3.py`,
+questions in `questions_extended.py`).
 
 ## The 30 questions (standard quiz)
 
